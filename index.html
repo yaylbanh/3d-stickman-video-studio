@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101a25" />
+    <title>3D Stickman Video Studio</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand-mark">S</div>
+        <div class="brand-copy">
+          <strong>STICKMAN STUDIO</strong>
+          <span>3D STORY ENGINE · PREVIEW BUILD 0.1</span>
+        </div>
+        <div class="topbar-spacer"></div>
+        <span class="status-dot"></span><span class="status-label">SCENE READY</span>
+        <button id="reset-camera" class="ghost-button">Reset camera</button>
+      </header>
+<nav class="studio-links"><a href="/scene-renderer.html">Scene-to-3D Renderer →</a><a href="/playground.html">Character Playground →</a><a href="/world-playground.html">World & Interaction →</a></nav>
+      <main class="workspace">
+        <section class="viewport-panel">
+          <div class="viewport-heading">
+            <div><span class="eyebrow">ACTIVE SCENE</span><h1>THE STILT WALKER</h1></div>
+            <div class="scene-meta"><span>16:9</span><span>24 FPS</span><span>15.0 SEC</span></div>
+          </div>
+          <div id="stage" class="stage">
+            <div class="render-chip"><span></span> REAL-TIME 3D VIEWPORT</div>
+            <div class="hint-chip">Drag to orbit · Scroll to zoom</div>
+          </div>
+          <div class="timeline-panel">
+            <div class="transport-row">
+              <div class="transport-controls">
+                <button id="play-toggle" class="play-button" aria-label="Play">▶</button>
+                <button id="restart" class="icon-button" aria-label="Restart">↺</button>
+                <span id="timecode" class="timecode">00:00.00 / 00:15.00</span>
+              </div>
+              <div class="transport-right"><span class="live-pill">● PREVIEW</span><span>1920 × 1080</span></div>
+            </div>
+            <input id="scrubber" class="scrubber" type="range" min="0" max="15" step="0.01" value="0" />
+            <div class="track-labels"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span></div>
+          </div>
+        </section>
+        <aside class="inspector">
+          <div class="inspector-section">
+            <span class="eyebrow">PROJECT</span>
+            <h2>Stilt Walker</h2>
+            <p class="muted">A premium stylized 3D scene inspired by the supplied village-house reference.</p>
+            <div class="stat-grid"><div><strong>03</strong><span>CHARACTERS</span></div><div><strong>01</strong><span>ENVIRONMENT</span></div><div><strong>15s</strong><span>DURATION</span></div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="inspector-section">
+            <span class="eyebrow">SCENE OBJECTS</span>
+            <div class="object-row"><i class="object-icon character-icon"></i><span>Main stickman</span><b>VISIBLE</b></div>
+            <div class="object-row"><i class="object-icon character-icon alt"></i><span>Second walker</span><b>VISIBLE</b></div>
+            <div class="object-row"><i class="object-icon house-icon"></i><span>Yellow village house</span><b>VISIBLE</b></div>
+            <div class="object-row"><i class="object-icon rotor-icon"></i><span>Roof rotor</span><b>ANIMATED</b></div>
+            <div class="object-row"><i class="object-icon tree-icon"></i><span>Garden tree</span><b>VISIBLE</b></div>
+          </div>
+          <div class="divider"></div>
+          <div class="inspector-section">
+            <span class="eyebrow">SHOT NOTES</span>
+            <div class="shot-note"><b>00:00–00:05</b><p>Wide establishing shot. Reveal the house, garden and two stilt walkers.</p></div>
+            <div class="shot-note"><b>00:05–00:10</b><p>Slow camera push-in as the foreground character advances.</p></div>
+            <div class="shot-note"><b>00:10–00:15</b><p>Rotor spins overhead. The camera settles on the characters and house.</p></div>
+          </div>
+          <div class="inspector-footer"><span class="pulse-dot"></span> Procedural animation · No AI video API</div>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  <a href="/director.html" style="position:fixed;right:20px;top:20px;z-index:50;padding:10px 14px;border-radius:10px;background:#176bc2;color:white;text-decoration:none;font:12px sans-serif">Scene Director ↗</a>
+</body>
+</html>

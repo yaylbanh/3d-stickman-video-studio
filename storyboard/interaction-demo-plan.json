@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0",
+  "project": "Hand interaction demo",
+  "generator": "manual-sample",
+  "duration": 18,
+  "fps": 24,
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "audio": null,
+  "scenes": [
+    {
+      "id": "scene_001",
+      "title": "Find the crate",
+      "start": 0,
+      "end": 5,
+      "duration": 5,
+      "narration": "The hero walks over to a wooden crate.",
+      "character": "hero_blue_hoodie",
+      "action": "walk",
+      "camera": "Wide establishing shot",
+      "environment": "village house",
+      "props": [
+        "wooden_crate"
+      ]
+    },
+    {
+      "id": "scene_002",
+      "title": "Pick it up",
+      "start": 5,
+      "end": 10,
+      "duration": 5,
+      "narration": "He picks up the wooden crate and holds it in his hand.",
+      "character": "hero_blue_hoodie",
+      "action": "grab",
+      "camera": "Medium front shot",
+      "environment": "village street",
+      "props": [
+        "wooden_crate"
+      ]
+    },
+    {
+      "id": "scene_003",
+      "title": "Carry and throw",
+      "start": 10,
+      "end": 15,
+      "duration": 5,
+      "narration": "He carries the crate, then throws it down the road.",
+      "character": "hero_blue_hoodie",
+      "action": "throw",
+      "camera": "Side tracking shot",
+      "environment": "street",
+      "props": [
+        "wooden_crate"
+      ]
+    },
+    {
+      "id": "scene_004",
+      "title": "Talk to a friend",
+      "start": 15,
+      "end": 18,
+      "duration": 3,
+      "narration": "A friend comes over and talks to him.",
+      "character": "hero_blue_hoodie",
+      "action": "wave",
+      "camera": "Medium two shot",
+      "environment": "open yard",
+      "props": []
+    }
+  ]
+}

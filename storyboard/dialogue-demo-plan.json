@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "1.5",
+  "project": "Dialogue demo",
+  "generator": "srt-timed-dialogue-import",
+  "duration": 9.5,
+  "fps": 30,
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "audio": null,
+  "scenes": [
+    {
+      "id": "scene_001",
+      "title": "I think something strange is happening",
+      "start": 0,
+      "end": 2.2,
+      "duration": 2.2,
+      "narration": "I think something strange is happening.",
+      "character": "hero_blue_hoodie",
+      "action": "idle",
+      "camera": "Medium front shot",
+      "environment": "village house",
+      "props": [],
+      "speaker": "hero",
+      "speakers": [
+        "hero",
+        "partner"
+      ],
+      "speechWindows": [
+        {
+          "start": 0,
+          "end": 2.2,
+          "speaker": "hero",
+          "text": "I think something strange is happening."
+        }
+      ],
+      "partnerCharacter": "friend_red_jacket",
+      "gesture": "talk"
+    },
+    {
+      "id": "scene_002",
+      "title": "You are right Look at the sky",
+      "start": 2.3,
+      "end": 4.1,
+      "duration": 1.8,
+      "narration": "You are right. Look at the sky!",
+      "character": "hero_blue_hoodie",
+      "action": "point",
+      "camera": "Over-the-shoulder shot",
+      "environment": "village street",
+      "props": [],
+      "speaker": "partner",
+      "speakers": [
+        "hero",
+        "partner"
+      ],
+      "partnerCharacter": "friend_red_jacket",
+      "speechWindows": [
+        {
+          "start": 2.3,
+          "end": 4.1,
+          "speaker": "partner",
+          "text": "You are right. Look at the sky!"
+        }
+      ],
+      "gesture": "listen"
+    },
+    {
+      "id": "scene_003",
+      "title": "What I have never seen that before",
+      "start": 4.2,
+      "end": 6.8,
+      "duration": 2.6,
+      "narration": "What? I have never seen that before.",
+      "character": "hero_blue_hoodie",
+      "action": "panic",
+      "camera": "Close-up reaction shot",
+      "environment": "village street",
+      "props": [],
+      "speaker": "hero",
+      "speakers": [
+        "hero",
+        "partner"
+      ],
+      "partnerCharacter": "friend_red_jacket",
+      "speechWindows": [
+        {
+          "start": 4.2,
+          "end": 6.8,
+          "speaker": "hero",
+          "text": "What? I have never seen that before."
+        }
+      ],
+      "gesture": "nod"
+    },
+    {
+      "id": "scene_004",
+      "title": "We should find shelter",
+      "start": 7,
+      "end": 9.5,
+      "duration": 2.5,
+      "narration": "We should find shelter.",
+      "character": "hero_blue_hoodie",
+      "action": "point",
+      "camera": "Medium two shot",
+      "environment": "open yard",
+      "props": [],
+      "speaker": "partner",
+      "speakers": [
+        "hero",
+        "partner"
+      ],
+      "partnerCharacter": "friend_red_jacket",
+      "speechWindows": [
+        {
+          "start": 7,
+          "end": 9.5,
+          "speaker": "partner",
+          "text": "We should find shelter."
+        }
+      ],
+      "gesture": "talk"
+    }
+  ]
+}

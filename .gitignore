@@ -1,0 +1,7 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+outputs/frames/
+outputs/_vtk_frames/
+.DS_Store

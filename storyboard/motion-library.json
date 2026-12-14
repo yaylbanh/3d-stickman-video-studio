@@ -1,0 +1,18 @@
+{
+  "version": "1.0",
+  "rig": "src/character/stickmanRig.js",
+  "motionModule": "src/character/motionLibrary.js",
+  "motions": [
+    {"id":"idle","label":"Idle / breathing","loop":true},
+    {"id":"walk","label":"Walk cycle","loop":true},
+    {"id":"run","label":"Run cycle","loop":true},
+    {"id":"jump","label":"Jump","loop":false},
+    {"id":"fall","label":"Fall","loop":false},
+    {"id":"wave","label":"Wave hello","loop":false},
+    {"id":"point","label":"Point","loop":false},
+    {"id":"panic","label":"Panic","loop":true},
+    {"id":"sit","label":"Sit down","loop":false},
+    {"id":"climb","label":"Climb ladder","loop":true},
+    {"id":"stiltWalk","label":"Walk on stilts","loop":true}
+  ]
+}

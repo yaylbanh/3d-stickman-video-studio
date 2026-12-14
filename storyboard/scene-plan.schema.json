@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stickman Scene Plan",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "duration",
+    "fps",
+    "resolution",
+    "scenes"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string"
+    },
+    "project": {
+      "type": "string"
+    },
+    "generator": {
+      "type": "string"
+    },
+    "duration": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "fps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60
+    },
+    "resolution": {
+      "type": "object",
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        }
+      }
+    },
+    "audio": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "start",
+          "end",
+          "duration",
+          "narration",
+          "character",
+          "action",
+          "camera",
+          "environment",
+          "props"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "duration": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "narration": {
+            "type": "string"
+          },
+          "character": {
+            "type": "string"
+          },
+          "action": {
+            "enum": [
+              "idle",
+              "walk",
+              "run",
+              "jump",
+              "fall",
+              "wave",
+              "point",
+              "panic",
+              "sit",
+              "climb",
+              "stiltWalk"
+            ]
+          },
+          "camera": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "props": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

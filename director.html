@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Scene Director | 3D Stickman Studio</title></head>
+<body class="director-page">
+<div class="director-app">
+<header class="director-header">
+ <div><span class="eyebrow">3D STICKMAN VIDEO STUDIO · MILESTONE 1.7</span><h1>Scene Director</h1><p>Analyze story beats, cast, actions, props and camera direction into an editable scene plan.</p></div>
+ <a href="/">← Main studio</a>
+</header>
+<main class="director-layout">
+ <section class="director-card script-card">
+  <div class="card-heading"><div><h2>1. Script & voiceover</h2><p>Paste narration or load a TXT / SRT file. SRT keeps subtitle timestamps.</p></div><label class="file-button">Load script<input id="script-file" type="file" accept=".txt,.srt,.md"></label></div>
+  <div class="srt-note">SRT import: subtitle cue timestamps become scene timings. Speaker labels such as [Hero] or Friend: are recognized; unlabeled cues alternate Hero / Partner as a fallback.</div><textarea id="script" spellcheck="false" placeholder="Paste your narration here. Separate paragraphs to indicate scene changes...">Imagine waking up one morning and discovering that gravity has become ten times stronger.
+At first, standing up feels almost impossible. Every step takes enormous effort.
+You try to run, but your legs buckle and you crash onto the grass.
+Then you discover a simple trick: use a sturdy support to climb and move without carrying your full weight.
+By sunset, you have learned to adapt to this strange new world.</textarea>
+  <div class="cast-editor"><label for="cast-list">Character cast (one per line: ID, display name)</label><textarea id="cast-list" rows="4" placeholder="hero_blue_hoodie, Hero\nfriend_red_jacket, Friend\nmentor_green, Mentor\nrival_dark, Rival">hero_blue_hoodie, Hero\nfriend_red_jacket, Friend\nmentor_green, Mentor\nrival_dark, Rival</textarea><small>Names in narration are matched against this cast list. Review speaker assignment before export.</small></div><div class="script-controls"><label>Target video length <select id="target-duration"><option value="15">15 seconds (demo)</option><option value="30">30 seconds</option><option value="60" selected>60 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option></select></label>
+  <label>Visual tone <select id="tone"><option value="comedy">Playful / comedic</option><option value="documentary">Documentary explainer</option><option value="dramatic">Dramatic / cinematic</option></select></label></div>
+  <div class="voice-row"><label class="file-button">Attach voiceover<input id="voice-file" type="file" accept="audio/*"></label><span id="voice-status">No audio attached. Timeline uses estimated narration timing.</span></div>
+  <div class="ai-panel"><div class="ai-head"><strong>AI Scene Director</strong><span>Optional API connection</span></div>
+<label>Provider <select id="ai-provider"><option value="openai">OpenAI API</option><option value="anthropic">Anthropic Claude API</option></select></label>
+<label>Model <input id="ai-model" value="" placeholder="e.g. gpt-6.3-astra or claude-sonnet-4-5"/></label>
+<label>API key <input id="ai-key" type="password" autocomplete="off" placeholder="Paste API key for this session only"/></label>
+<small>Key is sent only when you click Analyze, handled in memory by the local server, and not saved to disk. API usage may incur charges.</small>
+<button id="ai-generate" class="primary-button">Analyze with AI →</button><div id="ai-status" class="ai-status">No API request yet. You can still use local rule-based generation below.</div></div>
+<button id="generate" class="secondary-generate">Generate with local rules (no API) →</button>
+ </section>
+ <section class="director-card plan-card">
+  <div class="card-heading"><div><h2>2. Scene plan</h2><p>Review and edit the generated beats before rendering.</p></div><span id="scene-count" class="count-pill">0 scenes</span></div>
+  <div id="scene-list" class="scene-list"><div class="empty-state">Your storyboard will appear here after you generate a scene plan.</div></div>
+  <div class="export-row"><button id="download-json" disabled>Export timeline JSON</button><button id="copy-json" disabled>Copy JSON</button><button id="download-srt" disabled>Export SRT</button></div>
+ </section>
+ <section class="director-card timeline-card">
+  <div class="card-heading"><div><h2>3. Timeline</h2><p>Scene timing and action tracks. Select a scene to inspect its direction.</p></div><span id="total-time" class="count-pill">00:00</span></div>
+  <div id="timeline" class="timeline"><div class="empty-state">Timeline is waiting for a scene plan.</div></div>
+  <pre id="scene-detail" class="scene-detail">Select a scene to view its camera, action, environment and narration.</pre>
+  <div class="scene-edit-row"><label>Speaker <select id="edit-speaker"><option value="hero">Hero</option><option value="partner">Partner</option></select></label>
+  <label>Emotion <select id="edit-emotion"><option value="neutral">Neutral</option><option value="happy">Happy</option><option value="sad">Sad</option><option value="angry">Angry</option><option value="surprised">Surprised</option><option value="scared">Scared</option><option value="confused">Confused</option></select></label><label>Gesture <select id="edit-gesture"><option value="auto">Auto</option><option value="talk">Talk with hands</option><option value="nod">Nod</option><option value="shake">Shake head</option><option value="point">Point</option><option value="shrug">Shrug</option><option value="listen">Listen</option></select></label>
+  <button id="apply-scene-edit">Apply to selected scene</button></div>
+ </section>
+</main>
+<footer>Scene Director v1.7 · Rule-assisted storyboard draft · Editable JSON export</footer>
+</div><script type="module" src="/src/director.js"></script></body></html>

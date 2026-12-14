@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "0.7",
+  "project": "Scene renderer test",
+  "duration": 15,
+  "fps": 30,
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "scenes": [
+    {
+      "id": "scene_001",
+      "title": "Village morning",
+      "start": 0,
+      "end": 5,
+      "duration": 5,
+      "narration": "The hero wakes in a village.",
+      "character": "hero_blue_hoodie",
+      "action": "idle",
+      "camera": "Wide establishing shot",
+      "environment": "village house",
+      "props": []
+    },
+    {
+      "id": "scene_002",
+      "title": "Walk down the road",
+      "start": 5,
+      "end": 10,
+      "duration": 5,
+      "narration": "He walks down the street and sees a wooden crate.",
+      "character": "hero_blue_hoodie",
+      "action": "walk",
+      "camera": "Side tracking shot",
+      "environment": "street",
+      "props": [
+        "wooden_crate"
+      ]
+    },
+    {
+      "id": "scene_003",
+      "title": "A sudden stumble",
+      "start": 10,
+      "end": 15,
+      "duration": 5,
+      "narration": "He trips and falls beside a ball.",
+      "character": "hero_blue_hoodie",
+      "action": "fall",
+      "camera": "Quick push-in",
+      "environment": "open yard",
+      "props": [
+        "ball"
+      ]
+    }
+  ]
+}

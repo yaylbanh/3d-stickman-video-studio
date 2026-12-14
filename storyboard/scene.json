@@ -1,0 +1,35 @@
+{
+  "project": "3D Stickman Video Studio Demo",
+  "sceneId": "stilt-walker-v01",
+  "durationSeconds": 15,
+  "fps": 24,
+  "resolution": [1920, 1080],
+  "style": "premium-stylized-3d-cartoon",
+  "reference": "../assets/reference/reference_scene.png",
+  "shots": [
+    {
+      "id": "shot-01",
+      "start": 0,
+      "end": 5,
+      "description": "Wide establishing shot of the yellow village house, garden and two stilt walkers.",
+      "camera": "slow-push-in",
+      "actions": ["rotor-spin", "window-resident-peek", "walkers-idle-balance"]
+    },
+    {
+      "id": "shot-02",
+      "start": 5,
+      "end": 10,
+      "description": "Foreground blue hoodie walker advances slightly on the stilts.",
+      "camera": "dolly-in-and-reframe",
+      "actions": ["main-walker-step-cycle", "second-walker-balance", "rotor-spin"]
+    },
+    {
+      "id": "shot-03",
+      "start": 10,
+      "end": 15,
+      "description": "The camera settles into a hero composition while the rotor continues spinning.",
+      "camera": "ease-to-lockoff",
+      "actions": ["walkers-settle", "rotor-spin"]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "0.6",
+  "project": "Stickman Studio sample",
+  "generator": "manual-sample",
+  "duration": 15,
+  "fps": 30,
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "audio": null,
+  "scenes": [
+    {
+      "id": "scene_001",
+      "title": "A strange morning",
+      "start": 0,
+      "end": 5,
+      "duration": 5,
+      "narration": "A strange morning begins.",
+      "character": "hero_blue_hoodie",
+      "action": "idle",
+      "camera": "Wide establishing shot",
+      "environment": "village street",
+      "props": []
+    },
+    {
+      "id": "scene_002",
+      "title": "Learning to move",
+      "start": 5,
+      "end": 10,
+      "duration": 5,
+      "narration": "The hero starts walking carefully.",
+      "character": "hero_blue_hoodie",
+      "action": "walk",
+      "camera": "Side tracking shot",
+      "environment": "village street",
+      "props": []
+    },
+    {
+      "id": "scene_003",
+      "title": "A sudden stumble",
+      "start": 10,
+      "end": 15,
+      "duration": 5,
+      "narration": "He loses balance and falls.",
+      "character": "hero_blue_hoodie",
+      "action": "fall",
+      "camera": "Quick push-in",
+      "environment": "village street",
+      "props": []
+    }
+  ]
+}

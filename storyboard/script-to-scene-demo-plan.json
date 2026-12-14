@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "1.7",
+  "project": "Gravity story scene plan",
+  "generator": "rule-assisted-script-to-scene",
+  "duration": 24,
+  "fps": 30,
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "audio": null,
+  "scenes": [
+    {
+      "id": "scene_001",
+      "title": "The strange morning",
+      "start": 0,
+      "end": 6,
+      "duration": 6,
+      "narration": "Hero: I woke up and everything felt heavier than before.",
+      "character": "hero_blue_hoodie",
+      "action": "idle",
+      "camera": "Wide establishing shot",
+      "environment": "house interior",
+      "props": [],
+      "tone": "dramatic",
+      "speaker": "hero",
+      "speakers": [
+        "hero",
+        "partner"
+      ],
+      "partnerCharacter": "friend_red_jacket",
+      "gesture": "talk",
+      "emotion": "confused"
+    },
+    {
+      "id": "scene_002",
+      "title": "A friend notices",
+      "start": 6,
+      "end": 12,
+      "duration": 6,
+      "narration": "Friend: The gravity has changed. Look at the trees bending!",
+      "character": "friend_red_jacket",
+      "action": "point",
+      "camera": "Over-the-shoulder reveal",
+      "environment": "street",
+      "props": [
+        "tree"
+      ],
+      "tone": "dramatic",
+      "speaker": "partner",
+      "speakers": [
+        "hero",
+        "partner"
+      ],
+      "partnerCharacter": "friend_red_jacket",
+      "gesture": "point",
+      "emotion": "surprised"
+    },
+    {
+      "id": "scene_003",
+      "title": "Trying to run",
+      "start": 12,
+      "end": 18,
+      "duration": 6,
+      "narration": "Hero: I tried to run, but my legs buckled and I fell.",
+      "character": "hero_blue_hoodie",
+      "action": "run",
+      "camera": "Side tracking shot",
+      "environment": "open yard",
+      "props": [],
+      "tone": "dramatic",
+      "speaker": "hero",
+      "speakers": [
+        "hero",
+        "partner"
+      ],
+      "partnerCharacter": "friend_red_jacket",
+      "gesture": "shrug",
+      "emotion": "scared"
+    },
+    {
+      "id": "scene_004",
+      "title": "Finding a solution",
+      "start": 18,
+      "end": 24,
+      "duration": 6,
+      "narration": "Friend: We can use a sturdy support to climb safely.",
+      "character": "friend_red_jacket",
+      "action": "climb",
+      "camera": "Close-up reaction shot",
+      "environment": "building exterior",
+      "props": [
+        "ladder"
+      ],
+      "tone": "dramatic",
+      "speaker": "partner",
+      "speakers": [
+        "hero",
+        "partner"
+      ],
+      "partnerCharacter": "friend_red_jacket",
+      "gesture": "talk",
+      "emotion": "happy"
+    }
+  ]
+}

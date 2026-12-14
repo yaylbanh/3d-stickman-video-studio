@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.2",
+  "project": "Character and camera demo",
+  "generator": "manual-sample",
+  "duration": 20,
+  "fps": 24,
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "audio": null,
+  "scenes": [
+    {
+      "id": "scene_001",
+      "title": "Hero enters",
+      "start": 0,
+      "end": 5,
+      "duration": 5,
+      "narration": "The hero walks into the village, smiling.",
+      "character": "hero_blue_hoodie",
+      "action": "walk",
+      "camera": "Wide establishing shot",
+      "environment": "village house",
+      "props": []
+    },
+    {
+      "id": "scene_002",
+      "title": "A surprising discovery",
+      "start": 5,
+      "end": 10,
+      "duration": 5,
+      "narration": "He notices a strange object and looks surprised.",
+      "character": "hero_blue_hoodie",
+      "action": "point",
+      "camera": "Close-up reaction shot",
+      "environment": "village street",
+      "props": [
+        "wooden_crate"
+      ]
+    },
+    {
+      "id": "scene_003",
+      "title": "The mentor arrives",
+      "start": 10,
+      "end": 15,
+      "duration": 5,
+      "narration": "His mentor arrives and talks to him calmly.",
+      "character": "mentor_green",
+      "action": "wave",
+      "camera": "Over-the-shoulder shot",
+      "environment": "village street",
+      "props": []
+    },
+    {
+      "id": "scene_004",
+      "title": "The rival appears",
+      "start": 15,
+      "end": 20,
+      "duration": 5,
+      "narration": "A dark rival appears, angry and ready to fight.",
+      "character": "rival_dark",
+      "action": "panic",
+      "camera": "Low angle dramatic shot",
+      "environment": "open yard",
+      "props": []
+    }
+  ]
+}

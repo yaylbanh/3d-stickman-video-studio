@@ -1,0 +1,15 @@
+1
+00:00:00,000 --> 00:00:02,200
+[Hero] I think something strange is happening.
+
+2
+00:00:02,300 --> 00:00:04,100
+Friend: You are right. Look at the sky!
+
+3
+00:00:04,200 --> 00:00:06,800
+[Hero] What? I have never seen that before.
+
+4
+00:00:07,000 --> 00:00:09,500
+Friend: We should find shelter.

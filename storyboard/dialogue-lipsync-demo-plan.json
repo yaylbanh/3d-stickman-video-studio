@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "1.4",
+  "project": "Voice and dialogue demo",
+  "generator": "manual-sample",
+  "duration": 20,
+  "fps": 24,
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "audio": null,
+  "scenes": [
+    {
+      "id": "scene_001",
+      "title": "Hero speaks",
+      "start": 0,
+      "end": 5,
+      "duration": 5,
+      "narration": "I think something strange is happening here.",
+      "character": "hero_blue_hoodie",
+      "action": "point",
+      "camera": "Medium front shot",
+      "environment": "village house",
+      "props": [],
+      "speaker": "hero",
+      "speakers": [
+        "hero",
+        "partner"
+      ],
+      "partnerCharacter": "friend_red_jacket"
+    },
+    {
+      "id": "scene_002",
+      "title": "Friend replies",
+      "start": 5,
+      "end": 10,
+      "duration": 5,
+      "narration": "You are right. Look at the sky!",
+      "character": "hero_blue_hoodie",
+      "action": "wave",
+      "camera": "Over-the-shoulder shot",
+      "environment": "village street",
+      "props": [],
+      "speaker": "partner",
+      "speakers": [
+        "hero",
+        "partner"
+      ],
+      "partnerCharacter": "friend_red_jacket"
+    },
+    {
+      "id": "scene_003",
+      "title": "Hero reacts",
+      "start": 10,
+      "end": 15,
+      "duration": 5,
+      "narration": "What? I have never seen anything like that.",
+      "character": "hero_blue_hoodie",
+      "action": "panic",
+      "camera": "Close-up reaction shot",
+      "environment": "village street",
+      "props": [],
+      "speaker": "hero",
+      "speakers": [
+        "hero",
+        "partner"
+      ],
+      "partnerCharacter": "friend_red_jacket"
+    },
+    {
+      "id": "scene_004",
+      "title": "Friend explains",
+      "start": 15,
+      "end": 20,
+      "duration": 5,
+      "narration": "We should find shelter before it gets worse.",
+      "character": "hero_blue_hoodie",
+      "action": "point",
+      "camera": "Medium two shot",
+      "environment": "open yard",
+      "props": [],
+      "speaker": "partner",
+      "speakers": [
+        "hero",
+        "partner"
+      ],
+      "partnerCharacter": "friend_red_jacket"
+    }
+  ]
+}
