@@ -16,5 +16,5 @@ for(let i=0;i<(plan.scenes||[]).length;i++){
  previousEnd=s.end??previousEnd;
 }
 if(previousEnd>plan.duration+.1)errors.push('last scene ends after project duration');
-if(errors.length){console.error('Scene plan validation failed:\\n- '+errors.join('\\n- '));process.exit(1);}
+if(errors.length){console.error('Scene plan validation failed:\n- '+errors.join('\n- '));process.exit(1);}
 console.log(`Scene plan OK: ${plan.scenes.length} scenes · ${plan.duration.toFixed(2)}s · ${plan.fps} FPS`);

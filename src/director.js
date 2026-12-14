@@ -17,12 +17,22 @@ const KNOWN_CHARACTERS=new Set(['hero_blue_hoodie','friend_red_jacket','mentor_g
 function readCast(){
  return $('#cast-list').value.split(/\n+/).map(line=>line.split(',').map(x=>x.trim())).filter(x=>x.length>=2&&x[0]&&x[1]).map(([id,name])=>({id,name}));
 }
+// The first cast row is the main character ("hero"); any other cast member is staged as the "partner".
+// Returns who speaks this beat ('hero' | 'partner') and, when known, which cast member the partner is.
+// An explicit "Name:" / "[Name]" label decides the speaker; a mere mention only brings that character on stage.
+function heroIdOf(cast){return cast[0]?.id||'hero_blue_hoodie';}
 function matchSpeaker(text,cast){
+ const heroId=heroIdOf(cast);
  const explicit=text.match(/^\s*(?:\[([^\]]+)\]|([A-Za-z][\w -]{1,24}):)\s*/);
- if(explicit){const label=(explicit[1]||explicit[2]).toLowerCase();const found=cast.find(c=>c.name.toLowerCase()===label||c.id.toLowerCase()===label);return found?.id||(/partner|friend|mentor|rival|worker/.test(label)?'partner':'hero');}
+ if(explicit){
+  const label=(explicit[1]||explicit[2]).trim().toLowerCase();
+  const found=cast.find(c=>c.name.toLowerCase()===label||c.id.toLowerCase()===label);
+  if(found)return found.id===heroId?{speaker:'hero',partnerId:null}:{speaker:'partner',partnerId:found.id};
+  return {speaker:/partner|friend|mentor|rival|worker/.test(label)?'partner':'hero',partnerId:null};
+ }
  const low=text.toLowerCase();
- const named=cast.find(c=>low.includes(c.name.toLowerCase()));
- return named&&named.id!=='hero_blue_hoodie'?named.id:'hero_blue_hoodie';
+ const named=cast.find(c=>c.id!==heroId&&low.includes(c.name.toLowerCase()));
+ return {speaker:'hero',partnerId:named?.id||null};
 }
 function inferEmotion(text){
  const t=text.toLowerCase();
@@ -46,8 +56,8 @@ function inferGesture(text,action){
 }
 function analyzeBeat(text,tone,cast){
  const direction=chooseDirection(text,tone),low=text.toLowerCase();
- const speaker=matchSpeaker(text,cast);
- const partnerId=cast.find(c=>c.id!==speaker)?.id||'friend_red_jacket';
+ const heroId=heroIdOf(cast),who=matchSpeaker(text,cast);
+ const partnerId=who.partnerId||cast.find(c=>c.id!==heroId)?.id||'friend_red_jacket';
  let camera=direction.camera;
  if(/face|expression|reaction|shocked|surprised/.test(low))camera='Close-up reaction shot';
  if(/from above|overhead|look down/.test(low))camera='High angle shot';
@@ -58,9 +68,9 @@ function analyzeBeat(text,tone,cast){
  else if(/forest|woods|tree/.test(low))environment='forest';
  else if(/street|road|crosswalk/.test(low))environment='street';
  else if(/office|workplace/.test(low))environment='office';
- const interaction=/friend|partner|mentor|rival|together|talks? to|speaks? to|replies|answers/.test(low);
- return {action:direction.action,camera,environment,props:inferProps(text),character:speaker==='hero'?'hero_blue_hoodie':speaker,
-  speaker:speaker==='hero'?'hero':'partner',speakers:interaction?['hero','partner']:['hero'],
+ const interaction=who.speaker==='partner'||!!who.partnerId||/friend|partner|mentor|rival|together|talks? to|speaks? to|replies|answers/.test(low);
+ return {action:direction.action,camera,environment,props:inferProps(text),character:heroId,
+  speaker:who.speaker,speakers:interaction?['hero','partner']:['hero'],
   partnerCharacter:partnerId,gesture:inferGesture(text,direction.action),emotion:inferEmotion(text)};
 }
 
@@ -92,7 +102,7 @@ function parseSrt(text){
   let textLine=lines.slice(ti+1).join(' ').replace(/<[^>]*>/g,'').trim();
   let speaker='hero';
   const label=textLine.match(/^\[([^\]]+)\]\s*|^([A-Za-z][A-Za-z0-9 _-]{1,20}):\s*/);
-  if(label){const raw=(label[1]||label[2]).toLowerCase();speaker=/friend|partner|woman|female|girl|speaker 2|b/.test(raw)?'partner':'hero';textLine=textLine.slice(label[0].length).trim();}
+  if(label){const raw=(label[1]||label[2]).toLowerCase();speaker=/friend|partner|woman|female|girl|speaker ?(?:2|b)\b|^b$/.test(raw)?'partner':'hero';textLine=textLine.slice(label[0].length).trim();}
   else speaker=cues.length%2===0?'hero':'partner';
   if(textLine)cues.push({start:sec(...m.slice(1,5)),end:sec(...m.slice(5,9)),text:textLine,speaker});
  }
@@ -106,7 +116,7 @@ function buildPlan(){
   const cast=readCast();
   const scenes=loadedSrtCues.map((cue,i)=>{const d=Math.max(.15,cue.end-cue.start),analysis=analyzeBeat(cue.text,$('#tone').value,cast);return {
    id:`scene_${String(i+1).padStart(3,'0')}`,title:cue.text.split(/\s+/).slice(0,6).join(' '),start:cue.start,end:cue.end,duration:Number(d.toFixed(3)),
-   narration:cue.text,...analysis,speakers:['hero','partner'],partnerCharacter:analysis.partnerCharacter,gesture:analysis.gesture,
+   narration:cue.text,...analysis,speaker:cue.speaker,speakers:['hero','partner'],partnerCharacter:analysis.partnerCharacter,gesture:analysis.gesture,
    speechWindows:[{start:cue.start,end:cue.end,speaker:cue.speaker,text:cue.text}]
   };});
   plan={schemaVersion:'1.5',project:'3D Stickman Video Studio',generator:'srt-timed-dialogue-import',duration:Math.max(...scenes.map(x=>x.end)),fps:30,resolution:{width:1920,height:1080},audio:$('#voice-file').files[0]?.name||null,scenes};
@@ -153,7 +163,9 @@ $('#copy-json').addEventListener('click',async()=>{if(!plan)return;await navigat
 
 $('#apply-scene-edit').addEventListener('click',()=>{
  if(!plan)return;const s=plan.scenes[selected];s.speaker=$('#edit-speaker').value;s.gesture=$('#edit-gesture').value;s.emotion=$('#edit-emotion').value;
- s.speakers=['hero','partner'];s.partnerCharacter='friend_red_jacket';
+ // Keep the cast member already chosen as partner; only make sure a partner is on stage when they speak.
+ if(s.speaker==='partner')s.speakers=['hero','partner'];else if(!s.speakers?.length)s.speakers=['hero'];
+ s.partnerCharacter=s.partnerCharacter||'friend_red_jacket';
  if(s.speechWindows?.length)s.speechWindows=s.speechWindows.map(w=>({...w,speaker:s.speaker}));
  render();
 });

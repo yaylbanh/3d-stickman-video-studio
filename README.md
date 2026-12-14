@@ -340,3 +340,22 @@ Provider requirements:
 - Sending a script to a provider transmits that script to the provider and may incur API charges. Do not submit confidential material unless permitted.
 
 The integration uses OpenAI's Responses API and Anthropic's Messages API. This is an optional user-initiated API connection; it is not a built-in ChatGPT/Claude subscription connection. AI output must be reviewed. The local rule-based generator continues to work offline.
+
+
+## v1.9.2 — Bug fixes
+
+Fixed:
+- **Scene switching crash** in the Scene-to-3D Renderer (`ReferenceError: m is not defined` when leaving the first scene). Multi-scene plans now preview and export correctly; removed characters/props are disposed to avoid GPU memory leaks.
+- **MP4 export framing**: `scene-renderer.html?render=1` is a dedicated export view. The canvas fills the browser viewport, which the export script sizes from the plan's `resolution` (default 1920×1080), and the scene label / time / performance overlays are no longer burned into the video. The script checks the canvas size before rendering.
+- **Export reliability**: each frame is drawn before it is captured; thrown/dropped props move with timeline time, so two exports of the same plan give identical frames; the export stops on the first browser error instead of encoding broken frames; the script starts and stops its own Vite server (no orphaned server on Windows, no need to run `npm run dev` first).
+- **NVENC detection**: `h264_nvenc` is now actually used when FFmpeg lists it (falls back to libx264 if encoding fails).
+- **Speaker assignment** in Scene Director: plain narration is spoken by the hero (it was always assigned to the partner), and a partner is only staged when the scene needs one. The first cast row is the main character; `Name:` / `[Name]` at the start of a line marks the speaker.
+- **Default cast list** now has one character per line (it was a single line with literal `\n`).
+- SRT labels containing the letter "b" (e.g. "Bob") are no longer forced to the partner.
+- `npm run audit` works on Windows; `validate-scene-plan` prints one error per line.
+
+Export notes:
+- If Playwright's Chromium is not installed, the export uses the Microsoft Edge or Google Chrome already on the PC.
+- WebGL renders on the CPU (SwiftShader) by default. To try the graphics card, set `STICKMAN_GPU=1` before running the export, e.g. in PowerShell: `$env:STICKMAN_GPU='1'; node scripts/render-scene-plan.mjs plan.json`.
+
+Not changed yet: the local rule-based Director only understands English keywords; Vietnamese scripts need the AI provider path for now.

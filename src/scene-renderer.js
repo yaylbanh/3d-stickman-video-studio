@@ -5,14 +5,17 @@ import {getCharacterPreset} from './character/characterLibrary.js';
 import {applyMotion} from './character/motionLibrary.js';
 import './director.css';import './renderer.css';
 document.body.classList.add('render-page');
+// ?render=1 is used by scripts/render-scene-plan.mjs: the canvas fills the whole viewport (= export resolution), no UI overlays.
+const RENDER_MODE=new URLSearchParams(location.search).has('render');
+if(RENDER_MODE)document.body.classList.add('render-mode');
 const $=s=>document.querySelector(s),stage=$('#stage');
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 const qualitySettings={performance:{pixelRatio:1,shadow:1024},balanced:{pixelRatio:1.35,shadow:1536},quality:{pixelRatio:Math.min(devicePixelRatio,1.75),shadow:2048}};
 let quality='balanced';
-renderer.setPixelRatio(qualitySettings[quality].pixelRatio);renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;stage.append(renderer.domElement);
+renderer.setPixelRatio(RENDER_MODE?1:qualitySettings[quality].pixelRatio);renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;stage.append(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#d8e7f2');scene.fog=new THREE.Fog('#d8e7f2',28,75);
 const camera=new THREE.PerspectiveCamera(38,stage.clientWidth/stage.clientHeight,.1,150);camera.position.set(7,6,13);
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.2,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.2,0);controls.enableDamping=!RENDER_MODE;controls.maxPolarAngle=Math.PI*.48;
 scene.add(new THREE.HemisphereLight('#fff', '#74829a',2));const sun=new THREE.DirectionalLight('#fff0d7',3);sun.position.set(-5,12,7);sun.castShadow=true;sun.shadow.mapSize.set(qualitySettings[quality].shadow,qualitySettings[quality].shadow);scene.add(sun);
 const stageGroup=new THREE.Group();scene.add(stageGroup);
 const characterGroup=new THREE.Group();scene.add(characterGroup);
@@ -23,7 +26,8 @@ window.lipSyncReady=Promise.resolve(); let continuityState={held:null,position:[
 const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function box(parent,name,pos,size,color){const m=new THREE.Mesh(new THREE.BoxGeometry(...size),mat(color));m.name=name;m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
 function sphere(parent,pos,r,color){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),mat(color));m.position.set(...pos);m.castShadow=true;parent.add(m);return m;}
-function disposeGroup(group){while(group.children.length){const o=group.children[0];group.remove(o);o.traverse?.(n=>{n.geometry?.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else m.dispose?.();}});}}
+function disposeObject(o){o?.traverse?.(n=>{n.geometry?.dispose();if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material?.dispose?.();});}
+function disposeGroup(group){while(group.children.length){const o=group.children[0];group.remove(o);disposeObject(o);}}
 function clearStage(){disposeGroup(stageGroup);}
 function resetContinuity(){continuityState={held:null,position:[-.8,0,1.2],facing:0};heldObject=null;}
 function updateContinuity(sceneIndex){
@@ -50,9 +54,11 @@ function updateContinuity(sceneIndex){
 }
 
 function addPartnerIfNeeded(s){
- if(partner){characterGroup.remove(partner);partner=null;}
+ if(partner){characterGroup.remove(partner);disposeObject(partner);partner=null;}
  const words=((s.narration||'')+' '+(s.action||'')).toLowerCase();
- if((Array.isArray(s.speakers)&&s.speakers.length>1)||s.partnerCharacter||/friend|partner|together|another person|two people|argue|talks? to|helps him|helps her/.test(words)){
+ // partnerCharacter only picks WHICH preset the partner uses; it must not force a partner into solo scenes.
+ const partnerSpeaks=s.speaker==='partner'||(Array.isArray(s.speakers)&&s.speakers.length>1)||(s.speechWindows||[]).some(w=>w.speaker==='partner');
+ if(partnerSpeaks||/friend|partner|together|another person|two people|argue|talks? to|helps him|helps her/.test(words)){
   const partnerPreset=getCharacterPreset(s.partnerCharacter||'friend_red_jacket');
   partner=createStickmanRig(partnerPreset);partner.userData.characterId=s.partnerCharacter||'friend_red_jacket';
   partner.position.set(2.2,0,1.4);partner.rotation.y=-.3;characterGroup.add(partner);
@@ -147,7 +153,9 @@ $('#voice-file').addEventListener('change',e=>{
   const url=URL.createObjectURL(file);voiceAudio.src=url;voiceAudio.load();
   $('#voice-status').textContent=`${file.name} · ${voiceDuration.toFixed(1)}s · acoustic viseme approximation ready`;
   await ctx.close();
- })().catch(err=>{$('#voice-status').textContent='Audio analysis failed: '+err.message;});
+ })();
+ // Keep the stored promise rejected on failure so the export script stops instead of rendering without lip-sync.
+ window.lipSyncReady.catch(err=>{$('#voice-status').textContent='Audio analysis failed: '+err.message;});
 });
 
 function environment(name){
@@ -183,7 +191,7 @@ function cameraFor(s){
 function buildScene(index){const s=plan.scenes[index];if(!s)return;clearStage();if(projectile){projectile.object.parent?.remove(projectile.object);projectile=null;}environment(s.environment||'open yard');for(const p of s.props||[])addProp(p);
  const preset=getCharacterPreset(s.character||'hero_blue_hoodie');
  if(!persistentHero||persistentHero.userData.characterId!==(s.character||'hero_blue_hoodie')){
-  if(persistentHero)characterGroup.remove(persistentHero);
+  if(persistentHero){characterGroup.remove(persistentHero);disposeObject(persistentHero);}
   if(heldObject){heldObject.parent?.remove(heldObject);heldObject=null;}
   persistentHero=createStickmanRig(preset);persistentHero.userData.characterId=s.character||'hero_blue_hoodie';characterGroup.add(persistentHero);
  }hero=persistentHero;
@@ -194,7 +202,9 @@ function renderAt(t){current=Math.max(0,Math.min(plan.duration,t));const i=scene
  if(speaker==='partner'&&partner){setViseme(partner,speech.viseme,speech.open);setViseme(hero,'closed',0);applyGesture(partner,s.gesture||'auto',local,true);applyGesture(hero,'listen',local,false);hero.rotation.y=.18;}
  else {setViseme(hero,speech.viseme,speech.open);if(partner){setViseme(partner,'closed',0);applyGesture(partner,'listen',local,false);partner.rotation.y=-.18;}applyGesture(hero,s.gesture||'auto',local,true);}
  $('#speaker-status').textContent=`Speaker: ${speaker} · Viseme: ${speech.viseme}`;$('#scrub').value=current;$('#time-label').textContent=`${current.toFixed(2)}s / ${plan.duration.toFixed(2)}s`;if(i!==activeScene)buildScene(i);}
-$('#plan-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const p=JSON.parse(await f.text());if(!Array.isArray(p.scenes)||!p.scenes.length)throw Error('JSON has no scenes array');plan=p;resetContinuity();if(persistentHero){characterGroup.remove(persistentHero);persistentHero=null;hero=null;}plan.scenes=plan.scenes.map((s,i)=>({...s,start:Number(s.start??0),end:Number(s.end??(Number(s.start??0)+Number(s.duration??3))),duration:Number(s.duration??3),props:s.props||[]}));plan.duration=Number(plan.duration||plan.scenes.at(-1).end);current=0;activeScene=-1;$('#plan-status').textContent=`Loaded ${plan.scenes.length} scenes · ${plan.duration.toFixed(1)} seconds`;renderButtons();renderAt(0);}catch(err){$('#plan-status').textContent='Could not load plan: '+err.message;}});
+window.planReady=Promise.resolve();
+$('#plan-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;window.planReady=loadPlanFile(f);window.planReady.catch(()=>{});});
+async function loadPlanFile(f){try{const p=JSON.parse(await f.text());if(!Array.isArray(p.scenes)||!p.scenes.length)throw Error('JSON has no scenes array');plan=p;resetContinuity();if(persistentHero){characterGroup.remove(persistentHero);disposeObject(persistentHero);persistentHero=null;hero=null;}plan.scenes=plan.scenes.map((s,i)=>({...s,start:Number(s.start??0),end:Number(s.end??(Number(s.start??0)+Number(s.duration??3))),duration:Number(s.duration??3),props:s.props||[]}));plan.duration=Number(plan.duration||plan.scenes.at(-1).end);current=0;activeScene=-1;$('#plan-status').textContent=`Loaded ${plan.scenes.length} scenes · ${plan.duration.toFixed(1)} seconds`;lastFrameTime=null;renderButtons();renderAt(0);return plan.scenes.length;}catch(err){$('#plan-status').textContent='Could not load plan: '+err.message;throw err;}}
 $('#play').addEventListener('click',()=>{playing=!playing;$('#play').textContent=playing?'Ⅱ Pause':'▶ Play';last=performance.now();if(voiceAudio.src){if(playing){voiceAudio.currentTime=current;voiceAudio.play().catch(()=>{});}else voiceAudio.pause();}});
 $('#prev').addEventListener('click',()=>{const i=Math.max(0,sceneAt(current)-1);renderAt(plan.scenes[i].start);});
 $('#next').addEventListener('click',()=>{const i=Math.min(plan.scenes.length-1,sceneAt(current)+1);renderAt(plan.scenes[i].start);});
@@ -208,4 +218,9 @@ function updatePerf(now){fpsFrames++;if(now-fpsStart>=1000){displayFps=Math.roun
  }}
 function tick(now){const dt=Math.min((now-last)/1000,.05);last=now;if(playing){let n=current+dt;if(n>=plan.duration){n=0;if(voiceAudio.src){voiceAudio.currentTime=0;voiceAudio.play().catch(()=>{});}}renderAt(n);if(voiceAudio.src&&Math.abs(voiceAudio.currentTime-current)>.18)voiceAudio.currentTime=Math.min(current,voiceDuration);}stepProjectile(dt);controls.update();renderer.render(scene,camera);updatePerf(now);requestAnimationFrame(tick);}
 window.addEventListener('resize',()=>{camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight);});
-renderAt(0);window.renderSceneAt=renderAt;window.sceneRenderer={scene,camera,renderer};requestAnimationFrame(tick);
+// Export entry point: poses the timeline at t AND draws it immediately, so a screenshot right after always shows frame t.
+// Thrown/dropped props advance by timeline time (not wall-clock), so repeated exports produce identical frames.
+let lastFrameTime=null;
+function renderFrameAt(t){const prev=lastFrameTime;renderAt(t);if(projectile&&prev!==null&&current>prev)stepProjectile(Math.min(current-prev,.1));lastFrameTime=current;controls.update();renderer.render(scene,camera);return current;}
+renderAt(0);window.renderSceneAt=renderFrameAt;window.sceneRenderer={scene,camera,renderer};
+if(RENDER_MODE)renderer.render(scene,camera);else requestAnimationFrame(tick);

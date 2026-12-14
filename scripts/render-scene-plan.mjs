@@ -1,51 +1,98 @@
-import { chromium } from 'playwright';
-import { spawn } from 'node:child_process';
-import { mkdir, rm, access } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+// Renders a scene-plan JSON frame by frame through scene-renderer.html and encodes an MP4.
+// Usage: node scripts/render-scene-plan.mjs <plan.json> [voiceover.wav] [output.mp4]
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdir, rm, access, readFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { setTimeout as delay } from 'node:timers/promises';
-const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
-const plan=resolve(process.argv[2]||'storyboard/renderer-demo-plan.json');
-const audio=process.argv[3]?resolve(process.argv[3]):null;
-const out=resolve(process.argv[4]||'outputs/scene-plan-render.mp4');
-await access(plan);if(audio)await access(audio);
-const frames=join(root,'outputs','plan-frames');await mkdir(frames,{recursive:true});await rm(frames,{recursive:true,force:true});await mkdir(frames,{recursive:true});
-const server=spawn(process.platform==='win32'?'npm.cmd':'npm',['run','dev','--','--host','127.0.0.1'],{cwd:root,stdio:'ignore',shell:process.platform==='win32'});
+import { startViteServer, launchBrowser } from './render-utils.mjs';
+
+const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
+const planPath = resolve(process.argv[2] || 'storyboard/renderer-demo-plan.json');
+const audio = process.argv[3] ? resolve(process.argv[3]) : null;
+const out = resolve(process.argv[4] || 'outputs/scene-plan-render.mp4');
+await access(planPath);
+if (audio) await access(audio);
+
+const meta = JSON.parse(await readFile(planPath, 'utf8'));
+if (!Array.isArray(meta.scenes) || !meta.scenes.length) throw new Error('Scene plan has no scenes.');
+// H.264 / yuv420p needs even dimensions.
+const even = n => Math.max(2, Math.round(n / 2) * 2);
+const width = even(Number(meta.resolution?.width) || 1920);
+const height = even(Number(meta.resolution?.height) || 1080);
+const fps = Math.min(60, Math.max(1, Number(meta.fps) || 30));
+const duration = Number(meta.duration) || Number(meta.scenes.at(-1).end);
+const total = Math.ceil(fps * duration);
+
+const probe = spawnSync('ffmpeg', ['-hide_banner', '-encoders'], { encoding: 'utf8' });
+if (probe.error) throw new Error('FFmpeg was not found on PATH. Install FFmpeg first.');
+const hasNvenc = /\bh264_nvenc\b/.test(probe.stdout || '');
+
+const frames = join(root, 'outputs', 'plan-frames');
+await rm(frames, { recursive: true, force: true });
+await mkdir(frames, { recursive: true });
+await mkdir(dirname(out), { recursive: true });
+
+let server;
 let browser;
-try{
- let ready=false;for(let i=0;i<100;i++){try{const r=await fetch('http://127.0.0.1:5173/scene-renderer.html');if(r.ok){ready=true;break;}}catch{}await delay(250);}
- if(!ready)throw Error('Vite server did not start.');
- browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader']});
- const page=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:1});
- page.on('pageerror',e=>console.error('[page]',e.message));
- await page.goto('http://127.0.0.1:5173/scene-renderer.html',{waitUntil:'networkidle'});
- await page.locator('#plan-file').setInputFiles(plan);if(audio)await page.locator('#voice-file').setInputFiles(audio);
- await page.waitForFunction(()=>typeof window.renderSceneAt==='function');await page.evaluate(()=>window.lipSyncReady);
- const meta=JSON.parse(await (await import('node:fs/promises')).readFile(plan,'utf8'));
- const fps=Math.min(30,Math.max(1,Number(meta.fps)||30)),duration=Number(meta.duration)||meta.scenes.at(-1).end,total=Math.ceil(fps*duration);
- const canvas=page.locator('#stage canvas');
- for(let i=0;i<total;i++){await page.evaluate(t=>window.renderSceneAt(t),i/fps);await canvas.screenshot({path:join(frames,`frame_${String(i).padStart(6,'0')}.png`)});if(i%150===0)console.log(`Rendered ${i}/${total}`);}
- await browser.close();browser=null;
- const args=['-y','-framerate',String(fps),'-i',join(frames,'frame_%06d.png'),'-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart'];
- if(audio)args.push('-i',audio,'-map','0:v:0','-map','1:a:0','-c:a','aac','-b:a','192k','-shortest');
- args.push(out);
- const encProbe=spawn('ffmpeg',['-hide_banner','-encoders'],{stdio:['ignore','pipe','ignore']});
- let encText='';for await (const chunk of encProbe.stdout)encText+=chunk.toString();
- await new Promise(res=>encProbe.on('close',res));
- const hasNvenc=/\\bh264_nvenc\\b/.test(encText);
- const common=['-y','-framerate',String(fps),'-i',join(frames,'frame_%06d.png')];
- if(audio)common.push('-i',audio,'-map','0:v:0','-map','1:a:0');
- const encode=(useNvenc)=>new Promise((resolve,reject)=>{
-  const encArgs=[...common];
-  if(useNvenc)encArgs.push('-c:v','h264_nvenc','-preset','p5','-tune','hq','-rc','vbr','-cq','19','-b:v','0');
-  else encArgs.push('-c:v','libx264','-preset','medium','-crf','18');
-  if(audio)encArgs.push('-c:a','aac','-b:a','192k','-shortest');
-  encArgs.push('-pix_fmt','yuv420p','-movflags','+faststart',out);
-  const proc=spawn('ffmpeg',encArgs,{stdio:'inherit'});
-  proc.on('error',reject);proc.on('close',code=>resolve(code));
- });
- let code=hasNvenc?await encode(true):await encode(false);
- if(code!==0&&hasNvenc){console.warn('NVENC failed on this FFmpeg/driver build; retrying with CPU x264.');code=await encode(false);}
- if(code!==0)throw Error(`ffmpeg exited ${code}`);
- console.log(`Created ${out} using ${hasNvenc?'NVENC (if supported)':'libx264'} encoder`);
-}finally{if(browser)await browser.close();server.kill('SIGTERM');await rm(frames,{recursive:true,force:true});}
+try {
+  server = await startViteServer(root);
+  const launched = await launchBrowser();
+  browser = launched.browser;
+  console.log(`Rendering ${total} frames · ${width}x${height} · ${fps} FPS · ${launched.label}`);
+
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto(`${server.url}/scene-renderer.html?render=1`, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => typeof window.renderSceneAt === 'function');
+  await page.locator('#plan-file').setInputFiles(planPath);
+  await page.evaluate(() => window.planReady);
+  if (audio) {
+    await page.locator('#voice-file').setInputFiles(audio);
+    await page.evaluate(() => window.lipSyncReady);
+  }
+  const [canvasWidth, canvasHeight] = await page.evaluate(() => {
+    const canvas = document.querySelector('#stage canvas');
+    return [canvas.width, canvas.height];
+  });
+  if (canvasWidth !== width || canvasHeight !== height) {
+    throw new Error(`Render canvas is ${canvasWidth}x${canvasHeight}, expected ${width}x${height}.`);
+  }
+
+  const canvas = page.locator('#stage canvas');
+  for (let i = 0; i < total; i++) {
+    await page.evaluate(t => window.renderSceneAt(t), i / fps);
+    // Stop on the first browser error instead of silently encoding broken frames.
+    if (pageErrors.length) throw new Error(`Browser error at frame ${i} (${(i / fps).toFixed(2)}s): ${pageErrors[0]}`);
+    await canvas.screenshot({ path: join(frames, `frame_${String(i).padStart(6, '0')}.png`) });
+    if (i % 150 === 0) console.log(`Rendered ${i}/${total}`);
+  }
+  console.log(`Rendered ${total}/${total}`);
+  await browser.close();
+  browser = null;
+
+  const encode = useNvenc => new Promise((resolveCode, reject) => {
+    const args = ['-hide_banner', '-loglevel', 'warning', '-stats', '-y', '-framerate', String(fps), '-i', join(frames, 'frame_%06d.png')];
+    if (audio) args.push('-i', audio, '-map', '0:v:0', '-map', '1:a:0');
+    if (useNvenc) args.push('-c:v', 'h264_nvenc', '-preset', 'p5', '-tune', 'hq', '-rc', 'vbr', '-cq', '19', '-b:v', '0');
+    else args.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '18');
+    if (audio) args.push('-c:a', 'aac', '-b:a', '192k', '-shortest');
+    args.push('-pix_fmt', 'yuv420p', '-movflags', '+faststart', out);
+    const proc = spawn('ffmpeg', args, { stdio: 'inherit' });
+    proc.on('error', reject);
+    proc.on('close', resolveCode);
+  });
+  let usedNvenc = hasNvenc;
+  let code = await encode(hasNvenc);
+  if (code !== 0 && hasNvenc) {
+    console.warn('NVENC failed on this FFmpeg/driver build; retrying with CPU x264.');
+    usedNvenc = false;
+    code = await encode(false);
+  }
+  if (code !== 0) throw new Error(`ffmpeg exited ${code}`);
+  console.log(`Created ${out} · ${width}x${height} · ${usedNvenc ? 'NVENC (GPU)' : 'libx264 (CPU)'} encoder`);
+} finally {
+  if (browser) await browser.close();
+  server?.stop();
+  await rm(frames, { recursive: true, force: true });
+}

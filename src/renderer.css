@@ -2,3 +2,9 @@ body.render-page{margin:0;background:#101722;color:#edf4fb;font-family:Inter,sys
 
 .perf-hud{position:absolute;left:14px;bottom:62px;background:#101a25d9;color:#d4e7f7;border:1px solid #54708b;border-radius:7px;padding:7px 9px;font:10px ui-monospace,monospace;pointer-events:none}
 .render-controls select{background:#2b4057;color:#edf4fb;border:1px solid #435b75;border-radius:8px;padding:8px;font-size:11px}
+
+/* Export mode (scene-renderer.html?render=1): the 3D canvas fills the viewport exactly, all UI hidden. */
+body.render-page.render-mode{margin:0;overflow:hidden;background:#000}
+body.render-mode .director-app{visibility:hidden}
+body.render-mode #stage{visibility:visible;position:fixed;left:0;top:0;width:100vw;height:100vh;min-height:0;z-index:1000}
+body.render-mode .render-overlay,body.render-mode #perf-hud{display:none}

@@ -5,3 +5,11 @@ test-results/
 outputs/frames/
 outputs/_vtk_frames/
 .DS_Store
+
+# Rendered videos and temporary export frames (re-create with npm run render / render-scene-plan)
+outputs/*.mp4
+outputs/plan-frames/
+
+# Local-only files
+.write-test
+.claude/settings.local.json

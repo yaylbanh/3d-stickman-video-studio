@@ -1,9 +1,8 @@
-import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdir, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { setTimeout as delay } from 'node:timers/promises';
+import { startViteServer, launchBrowser } from './render-utils.mjs';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const outputDir = join(root, 'outputs');
@@ -17,25 +16,17 @@ await mkdir(outputDir, { recursive: true });
 await rm(framesDir, { recursive: true, force: true });
 await mkdir(framesDir, { recursive: true });
 
-const npmExecutable = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-const server = spawn(npmExecutable, ['run', 'dev', '--', '--host', '127.0.0.1'], { cwd: root, stdio: 'ignore', shell: process.platform === 'win32' });
+let server;
 let browser;
 try {
-  let ready = false;
-  for (let i = 0; i < 80; i++) {
-    try {
-      const response = await fetch('http://127.0.0.1:5173');
-      if (response.ok) { ready = true; break; }
-    } catch {}
-    await delay(250);
-  }
-  if (!ready) throw new Error('Vite did not start on http://127.0.0.1:5173');
-
-  browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader'] });
+  server = await startViteServer(root);
+  const launched = await launchBrowser();
+  browser = launched.browser;
+  console.log(`Rendering ${totalFrames} frames with ${launched.label}`);
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   page.on('console', msg => { if (msg.type() === 'error') console.error('[browser]', msg.text()); });
   page.on('pageerror', error => console.error('[pageerror]', error.message));
-  await page.goto('http://127.0.0.1:5173/?render=1', { waitUntil: 'networkidle' });
+  await page.goto(`${server.url}/?render=1`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => typeof window.renderAt === 'function', null, { timeout: 30000 });
   const canvas = page.locator('#stage canvas');
   for (let frame = 0; frame < totalFrames; frame++) {
@@ -57,5 +48,5 @@ try {
   console.log(`Created ${outputFile}`);
 } finally {
   if (browser) await browser.close();
-  server.kill('SIGTERM');
+  server?.stop();
 }
