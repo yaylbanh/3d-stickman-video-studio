@@ -29,8 +29,11 @@ function validatePlan(p){
   const start=Number(s.start??cursor),duration=Number(s.duration??(Number(s.end)-start));
   if(!(duration>0))throw new Error(`Scene ${i+1} has invalid duration.`);
   const end=Number((start+duration).toFixed(3));
-  const scene={...s,id:`scene_${String(i+1).padStart(3,'0')}`,start:Number(start.toFixed(3)),end,duration:Number(duration.toFixed(3)),
-   narration:String(s.narration||''),character:String(s.character||'hero_blue_hoodie'),
+  const narration=String(s.narration||'');
+  // AI responses do not always include a title; derive one so the Director can list the scene.
+  const title=String(s.title||'').trim()||narration.split(/\s+/).filter(Boolean).slice(0,6).join(' ')||`Scene ${i+1}`;
+  const scene={...s,id:`scene_${String(i+1).padStart(3,'0')}`,title,start:Number(start.toFixed(3)),end,duration:Number(duration.toFixed(3)),
+   narration,character:String(s.character||'hero_blue_hoodie'),
    action:actions.has(s.action)?s.action:'idle',camera:String(s.camera||'Wide establishing shot'),
    environment:String(s.environment||'open yard'),props:Array.isArray(s.props)?s.props.map(String):[],
    speaker:s.speaker==='partner'?'partner':'hero',speakers:Array.isArray(s.speakers)?s.speakers:['hero'],

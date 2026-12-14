@@ -154,7 +154,7 @@ function render(){
  $('#scene-detail').textContent=`${s.id}\nTIME: ${s.start.toFixed(2)}s → ${s.end.toFixed(2)}s (${s.duration.toFixed(2)}s)\nCHARACTER: ${s.character}\nACTION: ${s.action}\nCAMERA: ${s.camera}\nENVIRONMENT: ${s.environment}\nPROPS: ${s.props.join(', ')||'none inferred'}\nNARRATION:\n${s.narration}`;
  $('#download-json').disabled=false;$('#copy-json').disabled=false;$('#download-srt').disabled=false;
 }
-function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 $('#generate').addEventListener('click',buildPlan);
 $('#script-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const text=await f.text();$('#script').value=text;loadedSrtCues=/-->/.test(text)?parseSrt(text):null;if(loadedSrtCues?.length)$('#voice-status').textContent=`SRT detected · ${loadedSrtCues.length} timed dialogue cues · speaker turns inferred or read from labels`;});
 $('#voice-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),audio=new Audio(url);audio.addEventListener('loadedmetadata',()=>{$('#voice-status').textContent=`${f.name} · ${audio.duration.toFixed(1)} seconds detected`;voiceDuration=audio.duration;});});

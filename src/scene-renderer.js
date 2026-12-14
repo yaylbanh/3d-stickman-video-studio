@@ -22,16 +22,19 @@ const characterGroup=new THREE.Group();scene.add(characterGroup);
 let persistentHero=null; let heldObject=null; let partner=null; let projectile=null;
 let voiceBuffer=null,voiceEnvelope=[],voiceDuration=0,voicePlaying=false;
 const voiceAudio=$('#voice-audio');
-window.lipSyncReady=Promise.resolve(); let continuityState={held:null,position:[-.8,0,1.2],facing:0};
+// The stickman rig's face points to -Z, but every camera preset here sits on the +Z side of the set.
+// FACE_CAMERA turns a character towards the viewer; FACE_TRAVEL faces +X, the direction characters walk in.
+const FACE_CAMERA=Math.PI,FACE_TRAVEL=-Math.PI/2,UP=new THREE.Vector3(0,1,0);
+window.lipSyncReady=Promise.resolve(); let continuityState={held:null,position:[-.8,0,1.2],facing:FACE_CAMERA};
 const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function box(parent,name,pos,size,color){const m=new THREE.Mesh(new THREE.BoxGeometry(...size),mat(color));m.name=name;m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
 function sphere(parent,pos,r,color){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),mat(color));m.position.set(...pos);m.castShadow=true;parent.add(m);return m;}
 function disposeObject(o){o?.traverse?.(n=>{n.geometry?.dispose();if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material?.dispose?.();});}
 function disposeGroup(group){while(group.children.length){const o=group.children[0];group.remove(o);disposeObject(o);}}
 function clearStage(){disposeGroup(stageGroup);}
-function resetContinuity(){continuityState={held:null,position:[-.8,0,1.2],facing:0};heldObject=null;}
+function resetContinuity(){continuityState={held:null,position:[-.8,0,1.2],facing:FACE_CAMERA};heldObject=null;}
 function updateContinuity(sceneIndex){
- continuityState={held:null,position:[-.8,0,1.2],facing:0};
+ continuityState={held:null,position:[-.8,0,1.2],facing:FACE_CAMERA};
  for(let i=0;i<sceneIndex;i++){
   const s=plan.scenes[i],action=(s.action||'').toLowerCase(),narration=(s.narration||'').toLowerCase();
   const words=action+' '+narration;
@@ -61,7 +64,7 @@ function addPartnerIfNeeded(s){
  if(partnerSpeaks||/friend|partner|together|another person|two people|argue|talks? to|helps him|helps her/.test(words)){
   const partnerPreset=getCharacterPreset(s.partnerCharacter||'friend_red_jacket');
   partner=createStickmanRig(partnerPreset);partner.userData.characterId=s.partnerCharacter||'friend_red_jacket';
-  partner.position.set(2.2,0,1.4);partner.rotation.y=-.3;characterGroup.add(partner);
+  partner.position.set(2.2,0,1.4);partner.rotation.y=FACE_CAMERA-.3;characterGroup.add(partner);
  }
 }
 function directInteraction(s,local){
@@ -103,6 +106,8 @@ function releaseHeldObject(sceneDef, local){
  const worldPos=new THREE.Vector3();heldObject.getWorldPosition(worldPos);
  const prop=heldObject;prop.parent.remove(prop);stageGroup.add(prop);prop.position.copy(worldPos);
  projectile={object:prop,velocity:new THREE.Vector3(action.includes('throw')||words.includes('throw')?3.6:0,action.includes('throw')||words.includes('throw')?4.2:0,action.includes('throw')||words.includes('throw')?-1.5:0),spin:4};
+ // The throw vector is defined for an unrotated hero; turn it with the hero so props leave from the throwing side.
+ projectile.velocity.applyAxisAngle(UP,hero.rotation.y);
  heldObject=null;continuityState.held=null;
 }
 function stepProjectile(dt){
@@ -198,9 +203,9 @@ function buildScene(index){const s=plan.scenes[index];if(!s)return;clearStage();
  updateContinuity(index);hero.position.set(...continuityState.position);hero.rotation.y=continuityState.facing;addPartnerIfNeeded(s);cameraFor(s);activeScene=index;renderButtons();$('#scene-label').textContent=`${index+1}/${plan.scenes.length} · ${s.title||s.id}`;$('#scene-info').textContent=`${s.id}\n${s.start.toFixed(2)}s → ${s.end.toFixed(2)}s\nACTION: ${s.action}\nSPEAKER: ${s.speaker||'hero'}\nCAMERA: ${s.camera}\nENVIRONMENT: ${s.environment}\nSPEAKER: ${s.speaker||'hero'}\nPROPS: ${(s.props||[]).join(', ')||'none'}\nNARRATION: ${s.narration}`;}
 function sceneAt(t){let i=plan.scenes.findIndex((s,j)=>t>=s.start&&(t<s.end||j===plan.scenes.length-1));return Math.max(0,i);}
 function renderButtons(){const holder=$('#scene-buttons');holder.innerHTML=plan.scenes.map((s,i)=>`<button data-scene="${i}" class="${i===activeScene?'active':''}">${i+1}. ${String(s.title||s.id).replace(/[<>&"]/g,'')}</button>`).join('');holder.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.scene);current=plan.scenes[i].start;buildScene(i);renderAt(current);}));}
-function renderAt(t){current=Math.max(0,Math.min(plan.duration,t));const i=sceneAt(current);if(i!==activeScene)buildScene(i);const s=plan.scenes[i],local=current-s.start;applyMotion(hero,motions.has(s.action)?s.action:'idle',local);hero.position.x=continuityState.position[0]+(['walk','run','stiltWalk'].includes(s.action)?Math.min(local*(s.action==='run'?.8:.45),2):0);directInteraction(s,local);if(partner){applyMotion(partner,/talk|argue|help/.test((s.narration||'').toLowerCase())?'idle':'idle',local);partner.position.x=2.2+Math.sin(local*1.4)*.12;}releaseHeldObject(s,local);applyExpression(hero,s.emotion||(/panic|afraid|scared|terrified/.test((s.narration||'').toLowerCase())?'surprised':/sad|cry|upset/.test((s.narration||'').toLowerCase())?'sad':/happy|smile|laugh/.test((s.narration||'').toLowerCase())?'happy':'neutral'));const speech=mouthAt(current),activeWindow=(s.speechWindows||[]).find(w=>current>=w.start&&current<=w.end),speaker=(activeWindow?.speaker||s.speaker||'hero').toLowerCase();
- if(speaker==='partner'&&partner){setViseme(partner,speech.viseme,speech.open);setViseme(hero,'closed',0);applyGesture(partner,s.gesture||'auto',local,true);applyGesture(hero,'listen',local,false);hero.rotation.y=.18;}
- else {setViseme(hero,speech.viseme,speech.open);if(partner){setViseme(partner,'closed',0);applyGesture(partner,'listen',local,false);partner.rotation.y=-.18;}applyGesture(hero,s.gesture||'auto',local,true);}
+function renderAt(t){current=Math.max(0,Math.min(plan.duration,t));const i=sceneAt(current);if(i!==activeScene)buildScene(i);const s=plan.scenes[i],local=current-s.start;applyMotion(hero,motions.has(s.action)?s.action:'idle',local);const moving=['walk','run','stiltWalk'].includes(s.action);hero.rotation.y=moving?FACE_TRAVEL:FACE_CAMERA;hero.position.x=continuityState.position[0]+(['walk','run','stiltWalk'].includes(s.action)?Math.min(local*(s.action==='run'?.8:.45),2):0);directInteraction(s,local);if(partner){applyMotion(partner,/talk|argue|help/.test((s.narration||'').toLowerCase())?'idle':'idle',local);partner.position.x=2.2+Math.sin(local*1.4)*.12;}releaseHeldObject(s,local);applyExpression(hero,s.emotion||(/panic|afraid|scared|terrified/.test((s.narration||'').toLowerCase())?'surprised':/sad|cry|upset/.test((s.narration||'').toLowerCase())?'sad':/happy|smile|laugh/.test((s.narration||'').toLowerCase())?'happy':'neutral'));const speech=mouthAt(current),activeWindow=(s.speechWindows||[]).find(w=>current>=w.start&&current<=w.end),speaker=(activeWindow?.speaker||s.speaker||'hero').toLowerCase();
+ if(speaker==='partner'&&partner){setViseme(partner,speech.viseme,speech.open);setViseme(hero,'closed',0);applyGesture(partner,s.gesture||'auto',local,true);applyGesture(hero,'listen',local,false);partner.rotation.y=FACE_CAMERA-.15;if(!moving)hero.rotation.y=FACE_CAMERA+.25;}
+ else {setViseme(hero,speech.viseme,speech.open);if(partner){setViseme(partner,'closed',0);applyGesture(partner,'listen',local,false);partner.rotation.y=FACE_CAMERA-.3;if(!moving)hero.rotation.y=FACE_CAMERA+.12;}applyGesture(hero,s.gesture||'auto',local,true);}
  $('#speaker-status').textContent=`Speaker: ${speaker} · Viseme: ${speech.viseme}`;$('#scrub').value=current;$('#time-label').textContent=`${current.toFixed(2)}s / ${plan.duration.toFixed(2)}s`;if(i!==activeScene)buildScene(i);}
 window.planReady=Promise.resolve();
 $('#plan-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;window.planReady=loadPlanFile(f);window.planReady.catch(()=>{});});

@@ -359,3 +359,10 @@ Export notes:
 - WebGL renders on the CPU (SwiftShader) by default. To try the graphics card, set `STICKMAN_GPU=1` before running the export, e.g. in PowerShell: `$env:STICKMAN_GPU='1'; node scripts/render-scene-plan.mjs plan.json`.
 
 Not changed yet: the local rule-based Director only understands English keywords; Vietnamese scripts need the AI provider path for now.
+
+
+## v1.9.3 — Characters face the camera
+
+Fixed:
+- **Characters had their backs to the camera** in every Scene-to-3D Renderer shot, so faces, expressions and lip-sync were never visible. Characters now face the viewer; during walk/run/stilt-walk scenes the hero faces the direction of travel (no more sideways sliding); in dialogue the speaker and listener turn slightly towards each other. Thrown props leave from the hero's side in the direction the hero is facing.
+- **"Analyze with AI" failed when the AI response had no scene `title`** ("Cannot read properties of undefined"), even though the provider call had succeeded. The server now derives a title from the first words of the narration (or "Scene N"), and the Director no longer crashes on missing text fields.
